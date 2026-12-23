@@ -168,7 +168,7 @@ The result is `build\PCBS2.ModelLoader.dll`.
 - **[PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL)** by anonymus637 - loads this addon and the part files
 - **[ufbx](https://github.com/ufbx/ufbx)** - reads the FBX files [(MIT or public domain)](src/ufbx/LICENSE)
 
-Licensed under the [GNU General Public License v3.0](LICENSE). Copyright (C) 2026 anonymus637.
+Licensed under the [GNU General Public License v3.0](LICENSE).
 
 This is an unofficial fan project. It is not affiliated with or endorsed by the developers or publisher of PC Building Simulator 2 or by any hardware manufacturer. No game files are included.
 
