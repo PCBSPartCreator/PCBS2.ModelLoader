@@ -1,116 +1,182 @@
-# PCBS2.ModelLoader
+<div align="center">
 
-An add-on for **PC Building Simulator 2** that puts your own 3D models into the game. Export a graphics card from Blender as FBX, describe it in a short `model.ini`, and the loader shows it in the shop, the inventory and the PC. Fans spin, LEDs follow the lighting app and cables plug in where your model has its sockets.
+# PC Building Simulator 2 - 3D Model Loader
 
-Unofficial fan project. Not affiliated with or endorsed by the developers or publisher of PC Building Simulator 2 or by any hardware manufacturer. No game files are included.
+[![Version](https://img.shields.io/badge/version-0.1.0--beta.2-blue.svg)](https://github.com/PCBSPartCreator/PCBS2.ModelLoader/releases)
+[![License](https://img.shields.io/badge/license-GPL--3.0-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg)](#-requirements)
+[![Game](https://img.shields.io/badge/game-PC%20Building%20Simulator%202-orange.svg)](https://www.pcbuildingsim.com/)
+[![C++](https://img.shields.io/badge/C%2B%2B-17-00599C.svg?logo=cplusplus)](#-building-from-source)
 
-## Requirements
+**Shows your own 3D models in PC Building Simulator 2.**
 
-- PC Building Simulator 2 on Windows x64
-- [PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL) 1.0.6 or newer, which loads add-ons and part XML files
+[PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL) can add new parts to the game, but they still look like parts the game already has.
+PCBS2.ModelLoader is an addon for it that replaces that look with your own model, in the shop, in the inventory and inside the PC.
 
-## Install
+[✨ Features](#-features) • [🔧 Requirements](#-requirements) • [📦 Installation](#-installation) • [🎨 Make Your Own Card](#-make-your-own-card) • [🔬 How It Works](#-how-it-works) • [🌟 Part Types](#-part-types) • [🐛 Troubleshooting](#-troubleshooting) • [🛠 Building from Source](#-building-from-source) • [© Credits](#-credits)
 
-1. Install PCBS2.XPL and start the game once to see that it works.
-2. Download the ZIP from the releases page and copy its `addons` folder into the game folder.
-3. Copy card folders into `mods`.
+</div>
 
-Keep only one copy of the DLL anywhere under `addons`. The log is `addons\PCBS2.ModelLoader\PCBS2.ModelLoader.log`.
+## ✨ Features
 
-## Make your own card
+✅ **Your Own Graphics Cards**:  
+Model a card in Blender, export it as FBX and describe it in a short text file - no programming required
 
-The examples ZIP on the releases page contains `MY_CARD`, a complete card, and `graphics-card-template.blend`, its Blender file.
+✅ **Moving Fans and LEDs**:  
+Fans spin, and LEDs follow the lighting you choose in the game
 
-1. Copy `MY_CARD` to `mods` and rename the folder and the XML to your own ID, for example `GPU_ALEX_RTX5080`. Use letters, digits, `_` and `-` only.
-2. Enter this ID in the XML (`ID`) and in `models/model.ini` (`ID`). Set name, price and performance in the XML. The example's figures are those of an RTX 5090.
-3. Replace shroud, fans and backplate in the Blender file. `Bracket` and `PCB` already fit the slot: line your model up with them and leave both where they are.
-4. Export as FBX with the default settings into `models` and enter the file name in `model.ini` (`Model`).
-5. Replace `textures/icon.png` (512 x 512) and start the game.
+✅ **Matching Cables**:  
+Power and display cables plug in where your model has its sockets
 
-Do not change the ID later, saves remember the card by it.
+✅ **Clear Materials**:  
+See-through parts such as acrylic covers
 
-The game still builds the part named in the XML column `Asset Path` and the loader changes its looks. Number and type of the power sockets must therefore match that base card. The example uses one with a single 16-pin socket.
+✅ **SLI Groups**:  
+Different cards can be allowed to run together
 
-### Names in Blender
+✅ **PCBS1 Parts**:  
+Displays the parts that the PCBS1.Parts installer converts from your own copy of PC Building Simulator 1
 
-| Name | Effect |
-| --- | --- |
-| Object `Fan_...` | Spins around the y axis through its origin |
-| Material `LED_...` | Lights up in the colour chosen in the game |
-| Material with an alpha below 0.95 | See-through, one alpha value per material. Not for `LED_...`, and an alpha picture is not read. Looks clearer in the game than in Blender |
-| Empty `Socket_16pin`, `Socket_8pin`, `Socket_HDMI` ... | Places a socket. The z arrow of a power socket points where the cable leaves |
-| Empty `Cable_1`, `Cable_2` ... | Points the power cable runs through, counted from the socket |
-| Object `Guide_...` | Left out in the game |
+✅ **Safe Fallback**:  
+If a model cannot be loaded, the part keeps the look of a part from the game, and the log says why
 
-Real size in metres, z up, fans towards -y, bracket at -x. Base colour, normal map and roughness may be PNG or JPG pictures, embedded in the FBX or placed in `textures`. Metallic is one value per material. Animations are ignored.
 
-### model.ini
+## 🔧 Requirements
 
-Every entry is explained in the example file. Upper and lower case are the same. Without an entry:
+- **Game**: [PC Building Simulator 2](https://store.epicgames.com/p/pc-building-simulator-2), tested with v1.18.01
+- **Part loader**: [PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL) 1.0.6 or newer
+- **OS**: Windows x64
 
-| Entry | Default |
-| --- | --- |
-| `ID` | Name of the folder around `models` |
-| `Model` | The only FBX in the folder |
-| `LedColor` | Emission colour of the brightest `LED_` material |
-| `FanSpeed` | 1, as fast as the base card. 0.1 to 3 |
-| `PowerAdapter` | `yes`. For `no`, set `Power Splitter` to `NONE` in the XML too |
-| `SliGroup` | A card pairs only with a second one of itself. Cards with the same group name can run together; the game still asks for the same `Chipset` and `VRAM (GB)` and `Double GPU supported` = Yes |
-| `Move` | 0, 0, 0 (millimetres) |
-| `[Socket ...]` | Sockets of the FBX, or else of the base card |
-| `Direction` | `top`. Also `bottom`, `fans`, `backplate`, `bracket`, `end` |
-| `Cable1`, `Cable2` ... | The game lays the cable |
 
-A mistake is named in the log with its line, for example `model.ini, line 11: unknown entry Modell`.
+## 📦 Installation
 
-`manifest.json` is still read when there is no `model.ini`, with the same settings as JSON or with the `.pmsh` meshes written by the PCBS1.Parts extractor. IDs starting with `PCBS1_` get an orange mark in the shop; `"pcbs1Mark": false` switches it off.
+> **Note**: The PCBS1.Parts installer already includes PCBS2.ModelLoader. If you use it, you don't need to install anything here.
 
-## Settings
+### Step 1: Install PCBS2.XPL
 
-`PCBS2.ModelLoader.ini` lies beside the DLL. Restart the game after a change.
+Follow the [PCBS2.XPL instructions](https://github.com/PCBSPartCreator/PCBS2.XPL#-installation) and start the game once to check that it works.
 
-| Section and key | Shipped | Effect |
+### Step 2: Install PCBS2.ModelLoader
+
+1. Close the game and back up your saves.
+2. Download `PCBS2.ModelLoader` from the [releases page](https://github.com/PCBSPartCreator/PCBS2.ModelLoader/releases).
+3. Copy the `addons` folder from the ZIP into your PC Building Simulator 2 folder.
+
+### Step 3: Add Parts
+
+PCBS2.ModelLoader does not add any parts by itself. Copy the folders of the parts you want into `mods/`:
+
+```
+PCBuildingSimulator2/
+├─ PCBS2.exe
+├─ version.dll                  PCBS2.XPL
+├─ addons/
+│  └─ PCBS2.ModelLoader/        this addon
+└─ mods/
+   └─ MY_CARD/                  a part with its own model
+```
+
+### Verification
+
+Check `addons/PCBS2.ModelLoader/PCBS2.ModelLoader.log` for these lines. The numbers depend on your parts:
+
+```
+--- PCBS2.ModelLoader 0.1.0-beta.2 ---
+[Compatibility] Required model signatures and fields matched
+[+] Ready: 1 part IDs, 1 asset groups
+```
+
+
+## 🎨 Make Your Own Card
+
+Download the examples ZIP from the [releases page](https://github.com/PCBSPartCreator/PCBS2.ModelLoader/releases). It contains `MY_CARD`, a finished card, and `graphics-card-template.blend`, its Blender file.
+
+```
+MY_CARD/
+├─ MY_CARD.xml                  name, price and performance
+├─ models/
+│  ├─ MY_CARD.fbx               the 3D model
+│  └─ model.ini                 sockets, LED colour, fan speed
+└─ textures/
+   └─ icon.png                  the shop picture
+```
+
+1. Copy `MY_CARD` and give it your own ID.
+2. Change the model in Blender and export it as FBX.
+3. Adjust `model.ini` and the XML, then start the game.
+
+📖 **[Read the full guide](docs/graphics-cards.md)** for every step, the names to use in Blender and all entries of `model.ini`.
+
+
+## 🔬 How It Works
+
+1. PCBS2.XPL adds the part from its XML file. The XML also names a **base part** from the game in the column `Asset Path`.
+2. When the game builds that part, PCBS2.ModelLoader finds your model by the part's ID.
+3. It hides the look of the base part and shows your model instead, with its fans, LEDs and sockets.
+
+The base part still controls how the part behaves. Your model should therefore match it in size and in the number and type of sockets. No game files are changed.
+
+
+## 🌟 Part Types
+
+| Part type | Your own FBX model | Converted from PCBS1 |
 | --- | --- | --- |
-| Addon / EnableModelLoader | 1 | 0 switches the loader off |
-| Addon / LocalRefresh | 1 | 0 uses the old scan every two seconds |
-| FreeBuild / SyncInventory | 0 | 1 puts missing mod parts into the Free Build inventory |
-| Fans / Mode | Native | `Clean` and `Soft` are older modes for case fans |
-| Fans / MatchLighting, MaterialProfiles, MaterialParameters, MatteTest | 1 | Surface and lighting of PCBS1 case fans |
-| Fans / BladeShadingPercent | 35 | Shading of white fan blades, 0 to 60 |
-| Fans / RepairRotorNormals | 0 | Correction for older exports |
-| PSU / SocketInset | 20 | Depth of plugs in sockets found in the geometry, 5 to 35 |
-| PSU / LimitExtraSockets | 1 | Switches off sockets of the base part that the model does not have. 0 leaves them hanging in the air |
-| Debug / VerboseLog, FanDiagnostics, AllFanReferences | 0 | More detail in the log |
+| Graphics cards | ✅ | ✅ |
+| Processors, memory, case fans, power supplies | Not tested yet | ✅ |
+| Other part types | Not tested yet | - |
 
-### PCBS1 power supplies
 
-The DLL contains the sockets of 59 power supplies extracted from PC Building Simulator 1, taken from `src/PsuSockets.ini`. To change one, put a `PsuSockets.ini` with its section beside the DLL. It replaces the supplies it lists, all others keep the built-in sockets. A section is the part ID, a line is one socket: kind, x, y in model units and the turn of the plug in degrees.
+## 🐛 Troubleshooting
 
-| Kind | Socket |
-| --- | --- |
-| `24pin` | Board, in one piece |
-| `18pin`, `10pin` | Board, the two halves of a split socket |
-| `cpu`, `pcie` | 8-pin. Cables prefer the sockets of their own kind |
-| `drive5`, `drive6` | Drives, flat 5-pin or 6-pin |
-| `fixed` | Opening the fixed cables come out of |
+### A Part Is Missing
 
-A supply listed there gets exactly these sockets. For all others the loader looks for them in the geometry. CPU, graphics and board cables of these supplies are laid in a smooth curve; the game's own supplies keep their cables.
+- Check in `PCBS2.XPL.log` that PCBS2.XPL starts and finds the part's XML file
+- In Free Build, set `SyncInventory=1` in `PCBS2.ModelLoader.ini` to put missing parts into the inventory
 
-The base part in the XML (`Asset Path`) has to match: semi-modular supplies need a semi-modular base, and `drive5` sockets a base with flat drive sockets.
+### A Part Looks Like One from the Game
 
-## Build
+- The ID in the XML and in `model.ini` must be the same
+- Look for the part in `PCBS2.ModelLoader.log`. Mistakes are named with their line, for example `model.ini, line 11: unknown entry Modell`
 
-Needs Visual Studio with the C++ x64 tools and the Windows SDK. `build.bat` writes `build\PCBS2.ModelLoader.dll`.
+### The Addon Doesn't Start
 
-When reporting a problem, set `VerboseLog=1`, repeat it once and attach the log.
+- Keep only one copy of `PCBS2.ModelLoader.dll` anywhere under `addons/`
+- After a game update, check the [releases page](https://github.com/PCBSPartCreator/PCBS2.ModelLoader/releases) for a newer version
 
-## Credits
+### Reporting a Problem
 
-- [PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL), also by anonymus637, loads this add-on. `src/xpl_api.h` is its add-on interface.
-- [ufbx](https://github.com/ufbx/ufbx) 0.25.0 reads the FBX files (MIT or public domain, see `src/ufbx/LICENSE`).
+Set `VerboseLog=1` in `PCBS2.ModelLoader.ini`, repeat the problem once and open an [issue](https://github.com/PCBSPartCreator/PCBS2.ModelLoader/issues) with the log attached.
 
-## License
+⚙️ All options are explained in **[Settings](docs/settings.md)**.
 
-Copyright (C) 2026 anonymus637
 
-GNU General Public License, version 3, see [LICENSE](LICENSE). `src/ufbx` belongs to its authors and keeps its own license.
+## 🛠 Building from Source
+
+You need Visual Studio with the C++ x64 tools and the Windows SDK.
+
+```
+git clone https://github.com/PCBSPartCreator/PCBS2.ModelLoader.git
+cd PCBS2.ModelLoader
+build.bat
+```
+
+The result is `build\PCBS2.ModelLoader.dll`.
+
+
+## © Credits
+
+- **[PCBS2.XPL](https://github.com/PCBSPartCreator/PCBS2.XPL)** by anonymus637 - loads this addon and the part files
+- **[ufbx](https://github.com/ufbx/ufbx)** - reads the FBX files [(MIT or public domain)](src/ufbx/LICENSE)
+
+Licensed under the [GNU General Public License v3.0](LICENSE). Copyright (C) 2026 anonymus637.
+
+This is an unofficial fan project. It is not affiliated with or endorsed by the developers or publisher of PC Building Simulator 2 or by any hardware manufacturer. No game files are included.
+
+---
+
+<div align="center">
+
+**Made with ❤️ by anonymus637**  
+<sub>Parts of this project and its documentation were created with the help of AI.</sub>
+
+</div>
