@@ -1,0 +1,2 @@
+src/ufbx/** linguist-vendored
+src/**/*.h linguist-language=C++
